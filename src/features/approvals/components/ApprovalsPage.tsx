@@ -2,6 +2,8 @@ import { Alert, Box, Button, Skeleton, Stack, Tab, Tabs, Typography } from '@mui
 import { useState } from 'react'
 import { tokens } from '@/app/theme'
 import PageHeader from '@/components/layout/PageHeader'
+import WakingHint from '@/features/status/WakingHint'
+import { useSlow } from '@/features/status/useSlow'
 import type { OrderStatus, PurchaseOrder } from '../api'
 import { useDecideOrder, useOrders } from '../hooks'
 import { useLastPersona, type Persona } from '../personas'
@@ -28,6 +30,7 @@ export default function ApprovalsPage({ onOpenSidebar }: ApprovalsPageProps) {
   const [status, setStatus] = useState<OrderStatus>('draft')
   const [lastPersona, setLastPersona] = useLastPersona()
   const orders = useOrders(status)
+  const slowLoad = useSlow(orders.isLoading, 3_000)
   const decide = useDecideOrder()
   const [notice, setNotice] = useState<Notice>(null)
   const [deciding, setDeciding] = useState<{ order: PurchaseOrder; decision: Decision } | null>(
@@ -107,6 +110,7 @@ export default function ApprovalsPage({ onOpenSidebar }: ApprovalsPageProps) {
             </Alert>
           ) : orders.isLoading ? (
             <Stack spacing={1.5}>
+              {slowLoad && <WakingHint />}
               {[0, 1, 2].map((i) => (
                 <Skeleton key={i} variant="rounded" height={120} />
               ))}

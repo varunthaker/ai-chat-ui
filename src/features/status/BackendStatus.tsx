@@ -1,15 +1,23 @@
-import { Box, ButtonBase, Tooltip } from '@mui/material'
+import { Box, ButtonBase, Tooltip, keyframes } from '@mui/material'
 import { tokens } from '@/app/theme'
 import { useBackendHealth, type BackendState } from './useBackendHealth'
 
-const LABELS: Record<BackendState | 'checking', string> = {
+const pulse = keyframes`
+  50% { opacity: 0.35; }
+`
+
+type Shown = BackendState | 'checking' | 'waking'
+
+const LABELS: Record<Shown, string> = {
+  waking: 'Waking up server…',
   online: 'Connected',
   degraded: 'Backend degraded',
   offline: 'Backend offline',
   checking: 'Checking…',
 }
 
-const COLORS: Record<BackendState | 'checking', string> = {
+const COLORS: Record<Shown, string> = {
+  waking: tokens.color.warn,
   online: '#4ADE80',
   degraded: tokens.color.warn,
   offline: tokens.color.error,
@@ -18,11 +26,16 @@ const COLORS: Record<BackendState | 'checking', string> = {
 
 /** Small dot + label showing whether the agent backend is reachable. Click to recheck. */
 export default function BackendStatus() {
-  const { data, isFetching, refetch } = useBackendHealth()
-  const state = data?.state ?? 'checking'
+  const { data, isFetching, refetch, waking } = useBackendHealth()
+  const state: Shown = waking ? 'waking' : (data?.state ?? 'checking')
+  const tooltip = waking
+    ? 'The demo server sleeps when nobody uses it and takes up to a minute to wake up.'
+    : data
+      ? `${data.detail} · click to recheck`
+      : 'Checking the backend…'
 
   return (
-    <Tooltip title={data ? `${data.detail} · click to recheck` : 'Checking the backend…'}>
+    <Tooltip title={tooltip}>
       <ButtonBase
         onClick={() => void refetch()}
         aria-label={`${LABELS[state]}. Click to recheck.`}
@@ -43,7 +56,8 @@ export default function BackendStatus() {
             borderRadius: '50%',
             bgcolor: COLORS[state],
             boxShadow: state === 'online' ? `0 0 8px ${COLORS.online}` : 'none',
-            opacity: isFetching && state !== 'online' ? 0.5 : 1,
+            opacity: isFetching && state !== 'online' && state !== 'waking' ? 0.5 : 1,
+            animation: state === 'waking' ? `${pulse} 1.2s ease-in-out infinite` : 'none',
           }}
         />
         {LABELS[state]}

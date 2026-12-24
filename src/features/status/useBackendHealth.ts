@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { env } from '@/lib/env'
+import { useSlow } from './useSlow'
 
 export type BackendState = 'online' | 'degraded' | 'offline'
 
@@ -10,6 +11,8 @@ export interface BackendHealth {
 }
 
 const CHECK_INTERVAL_MS = 30_000
+/** A health check slower than this means the server is waking up (free host). */
+const WAKING_AFTER_MS = 3_000
 
 /**
  * GET /health. 200 = online; 503 = backend up but its database unreachable
@@ -35,13 +38,19 @@ async function checkHealth(): Promise<BackendHealth> {
   return { state: 'degraded', detail: `Backend is up but not healthy: ${reason}` }
 }
 
-/** Backend health, rechecked every 30 s and whenever the window regains focus. */
+/**
+ * Backend health, rechecked every 30 s and whenever the window regains focus.
+ * `waking`: a check has been running for over 3 s -- the backend's free host
+ * spins it down after 15 idle minutes and takes up to a minute to start it.
+ */
 export function useBackendHealth() {
-  return useQuery({
+  const query = useQuery({
     queryKey: ['health'],
     queryFn: checkHealth,
     refetchInterval: CHECK_INTERVAL_MS,
     refetchOnWindowFocus: true,
     retry: false,
   })
+  const waking = useSlow(query.isFetching, WAKING_AFTER_MS)
+  return { ...query, waking }
 }
