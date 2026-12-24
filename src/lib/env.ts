@@ -16,4 +16,6 @@ export const env = {
   appName: readString(import.meta.env.VITE_APP_NAME, 'Inventory Assistant'),
   /** Documents page (needs the backend's /documents endpoints). Off for agents without RAG. */
   enableDocuments: readBoolean(import.meta.env.VITE_ENABLE_DOCUMENTS, true),
+  /** Approvals page (needs the backend's /purchase-orders endpoints). */
+  enableApprovals: readBoolean(import.meta.env.VITE_ENABLE_APPROVALS, true),
 } as const

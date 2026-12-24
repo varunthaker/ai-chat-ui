@@ -2,6 +2,7 @@ import { Box, Drawer, useMediaQuery, useTheme } from '@mui/material'
 import { useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { tokens } from '@/app/theme'
+import { ApprovalsPage } from '@/features/approvals'
 import { ChatPanel } from '@/features/chat'
 import { ConversationSidebar } from '@/features/conversations/components'
 import { DocumentsPage } from '@/features/documents'
@@ -36,6 +37,9 @@ export default function AppLayout() {
         <Route path="/" element={<ChatPanel onOpenSidebar={openSidebar} />} />
         {env.enableDocuments && (
           <Route path="/documents" element={<DocumentsPage onOpenSidebar={openSidebar} />} />
+        )}
+        {env.enableApprovals && (
+          <Route path="/approvals" element={<ApprovalsPage onOpenSidebar={openSidebar} />} />
         )}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

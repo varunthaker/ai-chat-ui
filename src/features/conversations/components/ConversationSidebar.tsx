@@ -1,6 +1,7 @@
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
+import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
 import {
   Box,
   Button,
@@ -77,7 +78,7 @@ export default function ConversationSidebar({ onNavigate }: ConversationSidebarP
         New chat
       </Button>
 
-      {env.enableDocuments && (
+      {(env.enableDocuments || env.enableApprovals) && (
         <List dense disablePadding sx={{ mt: 1.5 }}>
           <NavItem
             icon={<ChatBubbleOutlineRoundedIcon />}
@@ -85,12 +86,22 @@ export default function ConversationSidebar({ onNavigate }: ConversationSidebarP
             selected={onChatPage}
             onClick={() => goTo('/')}
           />
-          <NavItem
-            icon={<DescriptionOutlinedIcon />}
-            label="Documents"
-            selected={pathname === '/documents'}
-            onClick={() => goTo('/documents')}
-          />
+          {env.enableApprovals && (
+            <NavItem
+              icon={<FactCheckOutlinedIcon />}
+              label="Approvals"
+              selected={pathname === '/approvals'}
+              onClick={() => goTo('/approvals')}
+            />
+          )}
+          {env.enableDocuments && (
+            <NavItem
+              icon={<DescriptionOutlinedIcon />}
+              label="Documents"
+              selected={pathname === '/documents'}
+              onClick={() => goTo('/documents')}
+            />
+          )}
         </List>
       )}
 

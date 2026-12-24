@@ -29,11 +29,12 @@ backend's CORS allows that origin by default.
 
 ## Configuration (`.env`)
 
-| Variable                | Default                 | What it is                                                           |
-| ----------------------- | ----------------------- | -------------------------------------------------------------------- |
-| `VITE_AGENT_URL`        | `http://127.0.0.1:8000` | Agent backend base URL; all API calls go to `{VITE_AGENT_URL}/...`   |
-| `VITE_APP_NAME`         | `Inventory Assistant`   | Name in the sidebar, header and browser tab                          |
-| `VITE_ENABLE_DOCUMENTS` | `true`                  | Show the Documents page. Set `false` for agents without `/documents` |
+| Variable                | Default                 | What it is                                                                 |
+| ----------------------- | ----------------------- | -------------------------------------------------------------------------- |
+| `VITE_AGENT_URL`        | `http://127.0.0.1:8000` | Agent backend base URL; all API calls go to `{VITE_AGENT_URL}/...`         |
+| `VITE_APP_NAME`         | `Inventory Assistant`   | Name in the sidebar, header and browser tab                                |
+| `VITE_ENABLE_DOCUMENTS` | `true`                  | Show the Documents page. Set `false` for agents without `/documents`       |
+| `VITE_ENABLE_APPROVALS` | `true`                  | Show the Approvals page. Set `false` for agents without `/purchase-orders` |
 
 Agent-specific settings live in `src/app/agentProfile.ts`: the orb icon (any
 `@mui/icons-material` icon; default is stacked blocks, WidgetsRounded), tagline, input
@@ -68,14 +69,27 @@ placeholder and starter prompts. Colours are in `src/app/theme/tokens.ts`.
   exists asks before replacing it. Uploads show "Processing…" until the backend
   has extracted, chunked and embedded the PDF.
 
+- **Approvals page** (`/approvals`, optional): the inbox of draft purchase
+  orders the agents created. Each card shows product, quantity, value, the
+  required approver, "Created by AI" and the AI review notes (a CONCERN is
+  highlighted). Approve, or reject with a required reason. Tabs for approved
+  and rejected orders with who decided and when. Clicking Approve or Reject
+  opens a dialog asking for **your name** and **your role** (Staff /
+  Warehouse Manager / Operations Director) -- and for a rejection, the reason.
+  The last name and role are remembered in this browser to prefill it. The
+  backend refuses a role below the order's required approver and the page
+  shows its reason. There is no login yet, so the role is trusted, not
+  verified.
+
 ## Backend endpoints used
 
-| Endpoint                                           | Used for            | Required?                         |
-| -------------------------------------------------- | ------------------- | --------------------------------- |
-| `POST /chat`                                       | Chat                | Yes                               |
-| `GET /health`                                      | Status dot          | No (shows "offline" if missing)   |
-| `GET /chat/tools`                                  | Capabilities dialog | No (dialog shows the error)       |
-| `GET/POST /documents`, `DELETE /documents/{title}` | Documents page      | Only with `VITE_ENABLE_DOCUMENTS` |
+| Endpoint                                                                   | Used for            | Required?                         |
+| -------------------------------------------------------------------------- | ------------------- | --------------------------------- |
+| `POST /chat`                                                               | Chat                | Yes                               |
+| `GET /health`                                                              | Status dot          | No (shows "offline" if missing)   |
+| `GET /chat/tools`                                                          | Capabilities dialog | No (dialog shows the error)       |
+| `GET/POST /documents`, `DELETE /documents/{title}`                         | Documents page      | Only with `VITE_ENABLE_DOCUMENTS` |
+| `GET /purchase-orders`, `POST /purchase-orders/{id}/approve` and `/reject` | Approvals page      | Only with `VITE_ENABLE_APPROVALS` |
 
 ## Where conversations are stored
 
@@ -135,6 +149,7 @@ src/
     ├── conversations/       # reducer, localStorage, provider, hooks, sidebar UI
     ├── chat/                # chat page: messages, sources, tool calls, composer
     ├── documents/           # documents page: api, hooks, dropzone, list
+    ├── approvals/           # approvals page: api, hooks, order cards, decision dialog
     ├── capabilities/        # "What can this assistant do?" dialog
     └── status/              # backend health check + status dot
 ```
